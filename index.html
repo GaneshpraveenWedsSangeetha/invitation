@@ -93,6 +93,13 @@ footer p{margin-top:10px}
 #shm .wa:hover{background:#1da851;color:#fff}
 #shm .x{color:var(--maroon);background:transparent;display:block;margin:6px auto 0;border:0;font:600 16px 'Cormorant Garamond',serif;cursor:pointer;text-decoration:underline}
 #shm .ld{padding:60px 0;color:var(--maroon)}
+
+/* ---------- SCROLL HINT (fixed pill, fades away on scroll) ---------- */
+#sh{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);z-index:50;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;
+background:#5c0e1ecc;color:var(--gold2);border:1px solid var(--gold);border-radius:30px;padding:8px 18px;font:600 15px 'Cormorant Garamond',serif;letter-spacing:.08em;text-decoration:none;white-space:nowrap;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#sh b{display:block;text-align:center;font-size:20px;line-height:.7;animation:bob 1.6s infinite}
+#sh.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+@media (prefers-reduced-motion:reduce){#sh b{animation:none}}
 </style>
 </head>
 <body class="lock">
@@ -111,6 +118,8 @@ footer p{margin-top:10px}
   </svg>
   <div class="hint">TAP THE BOW TO OPEN</div>
 </div>
+
+<a id="sh" href="#events" aria-label="Scroll down for event details">Scroll down for details<b>⌄</b></a>
 
 <main>
 <header class="hero">
@@ -183,11 +192,18 @@ footer p{margin-top:10px}
 </div>
 
 <script>
+
+/* scroll hint: appears after the ribbon opens, disappears once the guest scrolls */
+const sh=document.getElementById('sh');
+let shOn=false;
+function hintCheck(){if(shOn&&window.scrollY>60){sh.classList.remove('show');shOn=false;window.removeEventListener('scroll',hintCheck)}}
+function showHint(){shOn=true;sh.classList.add('show');window.addEventListener('scroll',hintCheck,{passive:true})}
+sh.addEventListener('click',e=>{e.preventDefault();document.getElementById('events').scrollIntoView({behavior:'smooth'})});
 const gate=document.getElementById('gate');
 function openGate(){
   if(gate.classList.contains('open'))return;
   gate.classList.add('open');
-  setTimeout(()=>{document.body.classList.remove('lock');window.scrollTo(0,0);startPetals()},700);
+  setTimeout(()=>{document.body.classList.remove('lock');window.scrollTo(0,0);startPetals();setTimeout(showHint,1200)},700);
   setTimeout(()=>gate.classList.add('done'),1500);
 }
 gate.addEventListener('click',openGate);
@@ -220,7 +236,7 @@ function tick(){
 tick();setInterval(tick,1000);
 
 /* ---------- WHATSAPP SHARE (couple photo + themed card) ---------- */
-const SHARE_TEXT='You are invited to the wedding of Ganeshpraveen & Sangeetha! 💍\n\nReception: 10 Feb 2027, 7 PM\nMuhurtham: 11 Feb 2027, 5:30 AM\nSai Krishna Mahal, Coimbatore\n\nView the full invitation: '+location.href;
+const SHARE_TEXT='You are invited to the wedding of Ganeshpraveen & Sangeetha! 💍\n\nReception: 10 Feb 2027, 7:00 PM to 9:30 PM\nMuhurtham: 11 Feb 2027, 5:30 AM to 6:30 AM\nSai Krishna Mahal, Coimbatore\n\nView the full invitation: '+location.href;
 const shm=document.getElementById('shm'),shc=document.getElementById('shc'),shld=document.getElementById('shld'),shb=document.getElementById('shb');
 let shBlob=null;
 
@@ -268,9 +284,9 @@ async function drawCard(){
   c.fillStyle=IVORY;c.font='italic 34px "Cormorant Garamond", serif';
   c.fillText('Together with our families, we joyfully invite you',W/2,1085);
   c.fillText('to bless our wedding',W/2,1127);
-  c.fillStyle=GOLD2;c.font='600 40px "Cormorant Garamond", serif';
-  c.fillText('Reception · 10 Feb 2027',W/2,1195);
-  c.fillText('Muhurtham · 11 Feb 2027 · 5:30 AM',W/2,1247);
+  c.fillStyle=GOLD2;c.font='600 38px "Cormorant Garamond", serif';
+  c.fillText('Reception · 10 Feb 2027 · 7:00 PM to 9:30 PM',W/2,1195);
+  c.fillText('Muhurtham · 11 Feb 2027 · 5:30 AM to 6:30 AM',W/2,1247);
   c.fillStyle=IVORY;c.font='italic 30px "Cormorant Garamond", serif';
   c.fillText('Sai Krishna Mahal, Coimbatore',W/2,1292);
   shBlob=await new Promise(r=>shc.toBlob(r,'image/jpeg',.92));
