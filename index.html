@@ -82,6 +82,17 @@ footer p{margin-top:10px}
 .rv{opacity:0;transform:translateY(24px);transition:1s}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* ---------- SHARE CARD ---------- */
+#shm{position:fixed;inset:0;z-index:200;background:#1a0509ee;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#shm.on{display:flex}
+#shm .box{background:var(--ivory);border:2px solid var(--gold);border-radius:14px;padding:16px;max-width:430px;width:100%;text-align:center;box-shadow:0 20px 50px #000a}
+#shm canvas{width:100%;height:auto;border-radius:8px;display:block;margin-bottom:12px;box-shadow:0 6px 18px #0005}
+#shm .btn{font-size:16px;padding:10px 18px}
+#shm .wa{background:#25d366;border-color:#25d366;color:#fff}
+#shm .wa:hover{background:#1da851;color:#fff}
+#shm .x{color:var(--maroon);background:transparent;display:block;margin:6px auto 0;border:0;font:600 16px 'Cormorant Garamond',serif;cursor:pointer;text-decoration:underline}
+#shm .ld{padding:60px 0;color:var(--maroon)}
 </style>
 </head>
 <body class="lock">
@@ -151,9 +162,22 @@ footer p{margin-top:10px}
 <footer>
   <div class="script" style="font-size:44px">Ganeshpraveen &amp; Sangeetha</div>
   <p>With love and blessings from Friends &amp; Family</p>
-  <p style="margin-top:22px"><a class="btn o" style="color:var(--gold2);border-color:var(--gold)" id="wa" href="#" target="_blank" rel="noopener">Share on WhatsApp</a></p>
+  <p style="margin-top:22px"><button type="button" class="btn o" style="color:var(--gold2);border-color:var(--gold)" id="wa">Share on WhatsApp</button></p>
 </footer>
 </main>
+
+
+<div id="shm" role="dialog" aria-modal="true" aria-label="Share invitation">
+  <div class="box">
+    <div class="ld" id="shld">Preparing your invitation card…</div>
+    <canvas id="shc" width="1080" height="1350" hidden></canvas>
+    <div id="shb" hidden>
+      <button type="button" class="btn wa" id="shgo">Share on WhatsApp</button>
+      <button type="button" class="btn o" id="shdl">Save Image</button>
+    </div>
+    <button type="button" class="x" id="shx">Close</button>
+  </div>
+</div>
 
 <script>
 const gate=document.getElementById('gate');
@@ -192,7 +216,91 @@ function tick(){
 }
 tick();setInterval(tick,1000);
 
-document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent('You are invited to the wedding of Ganeshpraveen & Sangeetha! Reception 10 Feb 2027, Wedding 11 Feb 2027 at 6 AM.\n\nView the invitation: '+location.href);
+/* ---------- WHATSAPP SHARE (couple photo + themed card) ---------- */
+const SHARE_TEXT='You are invited to the wedding of Ganeshpraveen & Sangeetha! 💍\n\nReception: 10 Feb 2027, 7 PM\nMuhurtham: 11 Feb 2027, 5:30 AM\nSai Krishna Mahal, Coimbatore\n\nView the full invitation: '+location.href;
+const shm=document.getElementById('shm'),shc=document.getElementById('shc'),shld=document.getElementById('shld'),shb=document.getElementById('shb');
+let shBlob=null;
+
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function arch(c,x,y,w,h,rb){const r=w/2;c.beginPath();c.moveTo(x,y+r);c.arc(x+r,y+r,r,Math.PI,0);c.lineTo(x+w,y+h-rb);c.arcTo(x+w,y+h,x+w-rb,y+h,rb);c.lineTo(x+rb,y+h);c.arcTo(x,y+h,x,y+h-rb,rb);c.closePath()}
+function loadImg(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src})}
+
+async function drawCard(){
+  try{await Promise.all([document.fonts.load('100px "Great Vibes"'),document.fonts.load('italic 40px "Cormorant Garamond"'),document.fonts.load('600 40px "Cormorant Garamond"')])}catch(e){}
+  const W=1080,H=1350,c=shc.getContext('2d');
+  const MAROON='#5c0e1e',GOLD='#c8963e',GOLD2='#f0d28a',IVORY='#fbf3e2';
+  // background
+  const bg=c.createRadialGradient(W/2,0,0,W/2,0,H*.95);bg.addColorStop(0,'#8a1830');bg.addColorStop(.62,MAROON);bg.addColorStop(1,'#3d0813');
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+  // double gold frame (same as the website hero)
+  c.strokeStyle=GOLD;c.globalAlpha=.7;c.lineWidth=3;c.strokeRect(28,28,W-56,H-56);
+  c.globalAlpha=.35;c.lineWidth=2;c.strokeRect(46,46,W-92,H-92);c.globalAlpha=1;
+  // petals
+  const pc=['#d4274a',GOLD2,'#e8742c',GOLD];
+  [[110,120,30],[960,150,-20],[90,1180,-35],[985,1210,25],[170,430,50],[925,470,-45],[140,820,15],[950,860,-10],[540,1290,0]].forEach(([x,y,a],k)=>{
+    c.save();c.translate(x,y);c.rotate(a*Math.PI/180);c.globalAlpha=.8;c.fillStyle=pc[k%4];
+    c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(24,-8,22,-34);c.quadraticCurveTo(-4,-30,0,0);c.fill();c.restore();
+  });
+  c.globalAlpha=1;c.textAlign='center';
+  // blessing
+  c.fillStyle=GOLD2;c.font='600 30px "Cormorant Garamond", serif';
+  c.fillText('✦  WITH THE BLESSINGS OF GOD  ✦',W/2,118);
+  // photo in gold arch
+  const aw=500,ah=500,ax=(W-aw)/2,ay=150;
+  const g=c.createLinearGradient(ax,ay,ax+aw,ay+ah);g.addColorStop(0,GOLD2);g.addColorStop(.5,GOLD);g.addColorStop(1,'#a8741f');
+  c.save();c.shadowColor='#000a';c.shadowBlur=40;c.shadowOffsetY=16;arch(c,ax-10,ay-10,aw+20,ah+20,20);c.fillStyle=g;c.fill();c.restore();
+  const im=await loadImg(document.querySelector('.arch img').src);
+  c.save();arch(c,ax,ay,aw,ah,12);c.clip();
+  const sc=Math.max(aw/im.naturalWidth,ah/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;
+  c.drawImage(im,ax+(aw-dw)/2,ay+(ah-dh)/2,dw,dh);c.restore();
+  // names
+  c.save();c.shadowColor='#0008';c.shadowBlur=14;c.shadowOffsetY=3;
+  c.fillStyle=GOLD2;c.font='118px "Great Vibes", cursive';c.fillText('Ganeshpraveen',W/2,800);
+  c.fillStyle=IVORY;c.font='60px "Great Vibes", cursive';c.fillText('&',W/2,862);
+  c.fillStyle=GOLD2;c.font='118px "Great Vibes", cursive';c.fillText('Sangeetha',W/2,975);c.restore();
+  // divider
+  c.strokeStyle=GOLD;c.lineWidth=2;c.beginPath();c.moveTo(300,1020);c.lineTo(500,1020);c.moveTo(580,1020);c.lineTo(780,1020);c.stroke();
+  c.fillStyle=GOLD2;c.font='28px serif';c.fillText('❖',W/2,1031);
+  // invite line + dates
+  c.fillStyle=IVORY;c.font='italic 34px "Cormorant Garamond", serif';
+  c.fillText('Together with our families, we joyfully invite you',W/2,1085);
+  c.fillText('to bless our wedding',W/2,1127);
+  c.fillStyle=GOLD2;c.font='600 40px "Cormorant Garamond", serif';
+  c.fillText('Reception · 10 Feb 2027',W/2,1195);
+  c.fillText('Muhurtham · 11 Feb 2027 · 5:30 AM',W/2,1247);
+  c.fillStyle=IVORY;c.font='italic 30px "Cormorant Garamond", serif';
+  c.fillText('Sai Krishna Mahal, Coimbatore',W/2,1292);
+  shBlob=await new Promise(r=>shc.toBlob(r,'image/jpeg',.92));
+}
+
+async function openShare(){
+  shm.classList.add('on');shld.hidden=false;shc.hidden=true;shb.hidden=true;
+  try{await drawCard();shld.hidden=true;shc.hidden=false;shb.hidden=false}
+  catch(e){shld.textContent='Could not create the card. Sharing the link only.';waLink()}
+}
+function waLink(){window.open('https://wa.me/?text='+encodeURIComponent(SHARE_TEXT),'_blank','noopener')}
+function saveImg(){
+  if(!shBlob)return;const a=document.createElement('a');
+  a.href=URL.createObjectURL(shBlob);a.download='Ganeshpraveen-Sangeetha-Wedding-Invitation.jpg';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+async function doShare(){
+  if(!shBlob)return waLink();
+  const file=new File([shBlob],'Ganeshpraveen-Sangeetha-Wedding-Invitation.jpg',{type:'image/jpeg'});
+  // Phones: native share sheet -> pick WhatsApp, image + text go together
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],text:SHARE_TEXT,title:'Wedding Invitation'});return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  // Desktop fallback: save the card, open WhatsApp with the message
+  saveImg();waLink();
+}
+document.getElementById('wa').addEventListener('click',openShare);
+document.getElementById('shgo').addEventListener('click',doShare);
+document.getElementById('shdl').addEventListener('click',saveImg);
+document.getElementById('shx').addEventListener('click',()=>shm.classList.remove('on'));
+shm.addEventListener('click',e=>{if(e.target===shm)shm.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')shm.classList.remove('on')});
 </script>
 </body>
 </html>
