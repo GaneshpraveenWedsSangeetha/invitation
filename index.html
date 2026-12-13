@@ -236,7 +236,7 @@ function tick(){
 tick();setInterval(tick,1000);
 
 /* ---------- WHATSAPP SHARE (couple photo + themed card) ---------- */
-const SHARE_TEXT='You are invited to the wedding of Ganeshpraveen & Sangeetha! 💍\n\nReception: 10 Feb 2027, 7:00 PM to 9:30 PM\nMuhurtham: 11 Feb 2027, 5:30 AM to 6:30 AM\nSai Krishna Mahal, Coimbatore\n\nView the full invitation: '+location.href;
+const SHARE_TEXT='You are invited to the wedding of Ganeshpraveen & Sangeetha! 💍\n\nReception: 10 Feb 2027, 7:00 PM to 9:30 PM\nMuhurtham: 11 Feb 2027, 5:30 AM to 6:30 AM\n\n📍 Venue & location details are inside the invitation. Please tap the link below to check the venue, Google Maps location and all event details 👇\n\nView the full invitation: '+location.href;
 const shm=document.getElementById('shm'),shc=document.getElementById('shc'),shld=document.getElementById('shld'),shb=document.getElementById('shb');
 let shBlob=null;
 
@@ -288,7 +288,7 @@ async function drawCard(){
   c.fillText('Reception · 10 Feb 2027 · 7:00 PM to 9:30 PM',W/2,1195);
   c.fillText('Muhurtham · 11 Feb 2027 · 5:30 AM to 6:30 AM',W/2,1247);
   c.fillStyle=IVORY;c.font='italic 30px "Cormorant Garamond", serif';
-  c.fillText('Sai Krishna Mahal, Coimbatore',W/2,1292);
+  c.fillText('Venue & location details in the invitation link',W/2,1292);
   shBlob=await new Promise(r=>shc.toBlob(r,'image/jpeg',.92));
 }
 
