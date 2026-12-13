@@ -100,6 +100,20 @@ background:#5c0e1ecc;color:var(--gold2);border:1px solid var(--gold);border-radi
 #sh b{display:block;text-align:center;font-size:20px;line-height:.7;animation:bob 1.6s infinite}
 #sh.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 @media (prefers-reduced-motion:reduce){#sh b{animation:none}}
+
+/* ---------- GATE TEXT PLAQUES (readable on top of the gold ribbon) ---------- */
+#gate .top{left:50%;right:auto;top:calc(6vh + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(86vw,380px);padding:36px 18px 20px;
+background:radial-gradient(circle at 50% 0,#8a1830,#4a0a17 75%);border:1.5px solid var(--gold2);border-radius:190px 190px 18px 18px;
+box-shadow:0 0 0 5px #4a0a17,0 0 0 6.5px #c8963e99,0 14px 34px #000a;transition:opacity .4s}
+#gate .top .ta{display:block;font-size:clamp(19px,5.4vw,24px);font-weight:700;color:var(--gold2);letter-spacing:.04em;line-height:1.5}
+#gate .top .orn{display:block;color:var(--gold);font-style:normal;font-size:15px;letter-spacing:.5em;margin:2px 0 4px}
+#gate .top .orn::before,#gate .top .orn::after{content:"";display:inline-block;width:34px;height:1px;background:var(--gold);vertical-align:middle;margin:0 8px}
+#gate .top b{color:var(--ivory);font-size:clamp(38px,10.5vw,54px);line-height:1.15;text-shadow:0 2px 10px #0008}
+#gate .hint{left:50%;right:auto;transform:translateX(-50%);width:min(84vw,350px);bottom:calc(6vh + env(safe-area-inset-bottom,0px));padding:14px 16px 12px;
+background:linear-gradient(#5c0e1e,#3d0813);border:1.5px solid var(--gold2);border-radius:18px;box-shadow:0 0 0 4px #3d0813,0 0 0 5.5px #c8963e99,0 12px 30px #000a;animation:none;letter-spacing:0}
+#gate .hint .nm{display:block;font-size:clamp(28px,8vw,36px);color:var(--gold2);line-height:1.2}
+#gate .hint .tp{display:inline-block;margin-top:8px;padding:5px 16px;border:1px solid var(--gold);border-radius:30px;color:var(--ivory);font-size:14px;letter-spacing:.22em;animation:blink 2s infinite}
+@media (max-height:540px){#gate .top{top:3vh;padding:24px 16px 12px}#gate .hint .nm{display:none}#gate .hint{bottom:3vh;padding:10px}}
 </style>
 </head>
 <body class="lock">
@@ -107,7 +121,7 @@ background:#5c0e1ecc;color:var(--gold2);border:1px solid var(--gold);border-radi
 <!-- Ribbon gate -->
 <div id="gate" role="button" tabindex="0" aria-label="Open invitation">
   <div class="half l"></div><div class="half r"></div>
-  <div class="top"><span class="ta">திருமண அழைப்பிதழ்</span><b class="script">You are invited</b></div>
+  <div class="top"><span class="ta">திருமண அழைப்பிதழ்</span><i class="orn">❖</i><b class="script">You are invited</b></div>
   <svg class="bow" viewBox="0 0 240 170" aria-hidden="true">
     <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d28a"/><stop offset=".5" stop-color="#c8963e"/><stop offset="1" stop-color="#9a6a1c"/></linearGradient></defs>
     <path d="M120 85C90 20 20 0 8 38c-8 30 40 58 112 47z" fill="url(#g)" stroke="#8a5d16" stroke-width="2"/>
@@ -116,7 +130,7 @@ background:#5c0e1ecc;color:var(--gold2);border:1px solid var(--gold);border-radi
     <path d="M115 85C80 45 40 30 22 40M125 85c35-40 75-55 93-45" fill="none" stroke="#8a5d1688" stroke-width="2"/>
     <circle cx="120" cy="85" r="21" fill="url(#g)" stroke="#8a5d16" stroke-width="2"/><circle cx="120" cy="85" r="8" fill="#a3152e"/>
   </svg>
-  <div class="hint">TAP THE BOW TO OPEN</div>
+  <div class="hint"><span class="nm script">Ganeshpraveen &amp; Sangeetha</span><span class="tp">TAP THE BOW TO OPEN</span></div>
 </div>
 
 <a id="sh" href="#events" aria-label="Scroll down for event details">Scroll down for details<b>⌄</b></a>
