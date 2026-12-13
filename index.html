@@ -87,7 +87,7 @@ footer p{margin-top:10px}
 #shm{position:fixed;inset:0;z-index:200;background:#1a0509ee;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
 #shm.on{display:flex}
 #shm .box{background:var(--ivory);border:2px solid var(--gold);border-radius:14px;padding:16px;max-width:430px;width:100%;text-align:center;box-shadow:0 20px 50px #000a}
-#shm canvas{width:100%;height:auto;border-radius:8px;display:block;margin-bottom:12px;box-shadow:0 6px 18px #0005}
+#shm canvas,#shm img{width:100%;height:auto;border-radius:8px;display:block;margin-bottom:12px;box-shadow:0 6px 18px #0005}
 #shm .btn{font-size:16px;padding:10px 18px}
 #shm .wa{background:#25d366;border-color:#25d366;color:#fff}
 #shm .wa:hover{background:#1da851;color:#fff}
@@ -170,10 +170,13 @@ footer p{margin-top:10px}
 <div id="shm" role="dialog" aria-modal="true" aria-label="Share invitation">
   <div class="box">
     <div class="ld" id="shld">Preparing your invitation card…</div>
-    <canvas id="shc" width="1080" height="1350" hidden></canvas>
+    <canvas id="shc" width="1080" height="1350" hidden style="display:none"></canvas>
+    <img id="shi" alt="Wedding invitation card" hidden style="width:100%;height:auto;border-radius:8px;display:block;margin-bottom:12px;box-shadow:0 6px 18px #0005">
     <div id="shb" hidden>
-      <button type="button" class="btn wa" id="shgo">Share on WhatsApp</button>
+      <button type="button" class="btn wa" id="shgo">Share Image on WhatsApp</button>
       <button type="button" class="btn o" id="shdl">Save Image</button>
+      <button type="button" class="btn o" id="shlk">Send Link Only</button>
+      <p id="shn" style="font-size:16px;margin-top:8px;color:var(--maroon)" hidden></p>
     </div>
     <button type="button" class="x" id="shx">Close</button>
   </div>
@@ -273,31 +276,45 @@ async function drawCard(){
   shBlob=await new Promise(r=>shc.toBlob(r,'image/jpeg',.92));
 }
 
+const shi=document.getElementById('shi'),shn=document.getElementById('shn');
+let shFile=null,shUrl=null;
+function note(t){shn.textContent=t;shn.hidden=!t}
+
 async function openShare(){
-  shm.classList.add('on');shld.hidden=false;shc.hidden=true;shb.hidden=true;
-  try{await drawCard();shld.hidden=true;shc.hidden=false;shb.hidden=false}
-  catch(e){shld.textContent='Could not create the card. Sharing the link only.';waLink()}
+  shm.classList.add('on');shld.hidden=false;shi.hidden=true;shb.hidden=true;note('');
+  try{
+    await drawCard();
+    shFile=new File([shBlob],'Ganeshpraveen-Sangeetha-Wedding-Invitation.jpg',{type:'image/jpeg'});
+    if(shUrl)URL.revokeObjectURL(shUrl);
+    shUrl=URL.createObjectURL(shBlob);shi.src=shUrl;   // real <img>: long-press > save also works on phones
+    shld.hidden=true;shi.hidden=false;shb.hidden=false;
+  }catch(e){shld.textContent='Could not create the card. You can still send the link.';shb.hidden=false;document.getElementById('shgo').hidden=true;document.getElementById('shdl').hidden=true}
 }
-function waLink(){window.open('https://wa.me/?text='+encodeURIComponent(SHARE_TEXT),'_blank','noopener')}
+function waLink(){location.href='https://wa.me/?text='+encodeURIComponent(SHARE_TEXT)}
 function saveImg(){
   if(!shBlob)return;const a=document.createElement('a');
-  a.href=URL.createObjectURL(shBlob);a.download='Ganeshpraveen-Sangeetha-Wedding-Invitation.jpg';
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  a.href=shUrl||URL.createObjectURL(shBlob);a.download='Ganeshpraveen-Sangeetha-Wedding-Invitation.jpg';
+  document.body.appendChild(a);a.click();a.remove();
 }
 async function doShare(){
-  if(!shBlob)return waLink();
-  const file=new File([shBlob],'Ganeshpraveen-Sangeetha-Wedding-Invitation.jpg',{type:'image/jpeg'});
-  // Phones: native share sheet -> pick WhatsApp, image + text go together
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],text:SHARE_TEXT,title:'Wedding Invitation'});return}
+  if(!shFile)return waLink();
+  const can=f=>{try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
+  if(can(shFile)){
+    // 1) image + message together (user picks WhatsApp in the share sheet)
+    try{await navigator.share({files:[shFile],text:SHARE_TEXT});return}
+    catch(e){if(e&&e.name==='AbortError')return}
+    // 2) some phones reject file+text together: send the image alone
+    try{await navigator.share({files:[shFile]});note('Image shared. Now tap “Send Link Only” to send the invitation link too.');return}
     catch(e){if(e&&e.name==='AbortError')return}
   }
-  // Desktop fallback: save the card, open WhatsApp with the message
-  saveImg();waLink();
+  // 3) browser cannot attach images (in-app browser / http page): save, then attach manually
+  saveImg();
+  note('Your browser cannot attach the image automatically. The card is saved: open WhatsApp, attach it from your gallery, then use “Send Link Only”. Tip: open this page in Chrome or Safari for one-tap sharing.');
 }
 document.getElementById('wa').addEventListener('click',openShare);
 document.getElementById('shgo').addEventListener('click',doShare);
-document.getElementById('shdl').addEventListener('click',saveImg);
+document.getElementById('shdl').addEventListener('click',()=>{saveImg();note('Saved to your device.')});
+document.getElementById('shlk').addEventListener('click',waLink);
 document.getElementById('shx').addEventListener('click',()=>shm.classList.remove('on'));
 shm.addEventListener('click',e=>{if(e.target===shm)shm.classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')shm.classList.remove('on')});
